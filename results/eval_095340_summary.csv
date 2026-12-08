@@ -1,0 +1,13 @@
+model,regime,ok_clips,oneleg_max_cm,oneleg_p90_cm,hold_ge8_s,hold_ge12_s,walk_lift90_cm,walk_stride95_cm,clip_pct,sole95_deg
+v5.2_pytorch_ema,Faithful_Hard,6/6,20.9,19.5,3.03,2.81,2.1,20.8,2.13,0.59
+v5.2_pytorch_ema,Mat_Soft,6/6,19.9,19.3,2.83,2.53,2.29,21.7,3.53,1.43
+v5.2_pytorch_ema,Harsh_Stress,6/6,20.2,18.7,2.76,2.47,1.66,21.2,3.83,0.97
+v5.2_jittor_stage1,Faithful_Hard,6/6,23.8,22.1,2.69,2.39,2.3,20.8,5.75,1.17
+v5.2_jittor_stage1,Mat_Soft,6/6,23.2,19.3,2.09,1.53,2.29,20.8,13.77,5.45
+v5.2_jittor_stage1,Harsh_Stress,6/6,21.3,19.3,2.31,1.87,1.88,20.9,8.2,1.12
+v5.2_jittor_stage2_it1500,Faithful_Hard,6/6,21.9,21.1,2.64,2.29,2.06,20.5,2.65,1.15
+v5.2_jittor_stage2_it1500,Mat_Soft,6/6,21.2,19.7,2.31,1.99,2.1,20.0,7.13,4.35
+v5.2_jittor_stage2_it1500,Harsh_Stress,6/6,21.5,18.9,2.39,1.86,1.76,20.6,4.15,0.85
+v5.2_jittor_stage2_it2500,Faithful_Hard,6/6,21.0,19.5,2.51,2.01,2.02,19.9,2.87,0.89
+v5.2_jittor_stage2_it2500,Mat_Soft,6/6,20.5,18.8,2.44,1.93,2.0,19.1,5.0,2.37
+v5.2_jittor_stage2_it2500,Harsh_Stress,6/6,20.7,19.1,2.57,2.17,1.51,20.3,3.7,0.57

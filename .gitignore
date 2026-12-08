@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+/assets/
+tests/exported_q1_v52/
+tests/torch_ref_fixture.npz
+*.npz
+*.pkl
+*.pt
+*.onnx
+runs/

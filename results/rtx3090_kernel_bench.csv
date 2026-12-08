@@ -1,0 +1,7 @@
+backend_mode,fk_fwd_bwd_ms,bptt_h24_sync_ms,bptt_h24_pipelined_ms,imagined_steps_per_s,compile_s,speedup_vs_pt_eager
+PyTorch_Eager_TF32,13.58,711.43,,51800,0.0,1.00x
+PyTorch_torch_compile_TF32,,151.63,,243100,66.8,4.69x
+Jittor_Fused_FP32_tc0,0.24,190.18,175.98,209500,3.3,4.04x
+Jittor_Fused_TF32_tc1,0.224,161.18,141.38,260700,3.3,5.03x
+Jittor_Fused_BF16TC_tc2,0.208,132.38,111.23,331400,3.3,6.40x
+Jittor_Fused_FP16WM_tc2,0.255,107.07,94.67,389400,3.3,7.51x

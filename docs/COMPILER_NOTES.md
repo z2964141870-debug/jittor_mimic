@@ -1,0 +1,10 @@
+# Jittor 1.3.11 Engineering & Compiler Notes
+
+Concise record of the 4 low-level Jittor / cuBLAS findings encountered while building this framework (reproducer: [`scripts/repro_jittor_compiler_findings.py`](../scripts/repro_jittor_compiler_findings.py)).
+
+| # | Finding | Impact | Workaround Applied Here | Upstream Fix Idea |
+| :--- | :--- | :--- | :--- | :--- |
+| **1** | **BF16 TensorCore (`tc=2`) batch-size tile mismatch in PPO** | Evaluating identical frozen weights at `B=4096` (rollout) vs `B=8192` (minibatch) gives `max_diff = 1.35e-2` → **`+0.0124` phantom KL** at `σ=0.07`, corrupting PPO ratios. | Use **`tc=1` (TF32)** for Stage-2 PPO (`batch diff = 0.0`, `phantom KL = 0.0`); keep `tc=2` for Stage-1 WM BPTT. | Document or match cuBLAS tile heuristics across `M` under `tc=2`. |
+| **2** | **Dynamic GEMM shape / `use_tensorcore=0` default** | Default FP32 SIMT GEMM leaves ~`1.5×–2.5×` Ampere TensorCore throughput unused; cuBLAS `FP16/BF16` GEMM gives `5.4×–7.5×` BPTT speedup. | Explicit `use_tensorcore=2` (Stage-1) / `1` (Stage-2) + fused `jt.code` `FusedBiasLayerNormSiLU` / `FusedHumanoidFK` / `FusedMDP`. | Expose TF32 (`tc=1`) as clean opt-in default on Ampere+ GPUs. |
+| **3** | **64-bit CUDA pointer truncation (`auto_convert_64_to_32`)** | Passing 64-bit Warp GPU pointers (`> 4 GB`, e.g. `0x302000000`) via `int64` `jt.Var` gets truncated to 32-bit. | Transport device pointers as `[lo_u32, hi_u32]` `uint32` pairs in [`cuda_bridge.py`](../jittor_mimic/cuda_bridge.py) (`diff = 0.0`). | Exempt pointer/address metadata or `uint64` scalars from `auto_convert_64_to_32`. |
+| **4** | **In-place `stop_grad()` & nested `Module.eval()`** | `x.stop_grad()` mutates `x` in place (unlike PyTorch `x.detach()`); calling `inner.eval()` before `outer.eval()` poisons `outer.backup_grad_state`. | Always use `x.clone().stop_grad()` for detached copies; use `with jt.no_grad():` instead of `.eval()` on Dropout/BN-free RL nets. | Have `Module.train()` recursively restore child modules or warn on nested `.eval()`. |
