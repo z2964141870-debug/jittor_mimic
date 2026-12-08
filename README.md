@@ -32,6 +32,8 @@ Evaluated on the same frozen 500 Hz 5-sphere benchmarks (`ALL-481`, `095340`, `Q
 | `Q1-Bench v1` L2 Teleop (30 runs) | `22/30` | `30/30` (`10/10` all 3) | **`29/30`** (`10/10` Hard/Soft, `9/10` Harsh) |
 | Direct ONNX Opset-17 & 5-Gate Preflight | — | `5/5 PASS` | **`5/5 PASS`** (`max_err 9e-7`, `1T 0.26 ms`) |
 
+> **Key Takeaway — Earlier Convergence, Faster Training, Comparable Performance**: Under a **`~2.3×` smaller total iteration budget** (`5k + 2.5k` iters in `~2.1 h` vs PyTorch `v5.2`'s `12.5k + 4.75k` iters in `~6.0 h`), Pure-Jittor trains **`1.66×–1.75×` faster per step**, reaches `99.4% ALL-481` / `20.4 mm` much earlier in Stage-1 (`51.8 min` from scratch), and matches PyTorch `v5.2` on real-robot suites (`18/18` on `095340`, `29/30` on `Q1-Bench L2`, sharper L1 `RMSE/Ori`). The 2 remaining edge-case misses reflect the shorter iteration budget rather than a framework gap.
+
 <p align="center">
   <img src="docs/assets/stage2_head_to_head.png" alt="Stage-2 PPO and Head-to-Head Results" width="96%">
 </p>

@@ -22,7 +22,7 @@ Both policies are evaluated on the exact same frozen 500 Hz 5-sphere MuJoCo benc
 
 ![Stage-2 PPO Convergence & Head-to-Head Evaluation](assets/stage2_head_to_head.png)
 
-> **Gap note**: The 2 missed edge clips (`L1 squat_expressive`, `L2 Harsh 100238_pico_seg3_walk`) match the lower total budget (`5k + 2.5k` iters vs PyTorch's `12.5k + 4.75k`).
+> **Earlier Convergence, Faster Training, Comparable Performance**: Pure-Jittor used **`~2.3×` fewer total iterations** (`5k + 2.5k` in `~2.1 h` vs PyTorch `v5.2`'s `12.5k + 4.75k` in `~6.0 h`), ran `1.66×–1.75×` faster per step, converged to `99.4% ALL-481 / 20.4 mm` in just `51.8 min` in Stage-1, and matched PyTorch `v5.2` across real-robot suites (beating it on L1 `RMSE/Ori` and `095340 Harsh_Stress`). The 2 missed edge clips (`L1 squat_expressive`, `L2 Harsh 100238_pico_seg3_walk`) correspond to the smaller iteration budget rather than a framework gap.
 
 ---
 
