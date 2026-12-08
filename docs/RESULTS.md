@@ -8,10 +8,11 @@ All numbers are measured on a **single NVIDIA RTX 3090 (24 GiB)** with **0% PyTo
 
 Both policies are evaluated on the exact same frozen 500 Hz 5-sphere MuJoCo benchmarks (`ALL-481`, `095340`, `Q1-Bench v1`) and 5-gate hardware preflight.
 
-| Metric | `V8.1` (Legacy Real) | PyTorch `v5.2` (`~6.0 h`) | **Pure-Jittor `v5.2` (`~2.1 h`)** | Data |
+| Metric | `V8.1` (Legacy Real) | PyTorch `v5.2` (hist. `~5.6 h`) | **Pure-Jittor `v5.2` (`~2.1 h`)** | Data |
 | :--- | :---: | :---: | :---: | :--- |
-| Stage-1 Online Speed (`2048` envs) | — | `0.97 it/s` (`12.5k` cum.) | **`1.61 it/s` (`1.66×`)** (`5k` = `51.8 m`) | [stage1_val_curve.csv](../results/stage1_val_curve.csv) |
-| Stage-2 PPO Speed (500 Hz Warp) | — | `32.6k steps/s` (`4,750` it) | **`54–59k steps/s` (`~1.7×`)** (`2,500` it = `76 m`) | [stage2_val_curve.csv](../results/stage2_val_curve.csv) |
+| Stage-1 Online (`2048` envs) | — | `0.97 it/s` (`85.9 m`/5k; `12.5k` cum.) | **`1.61 it/s` (`1.66×`)** (`51.7 m`/5k) | [stage1_val_curve.csv](../results/stage1_val_curve.csv) |
+| Stage-2 PPO (`4096` envs, Warp) | — | `62.9k/s` @4096 (`32.6k` @2048; `4.75k` it) | `54–59k/s` @4096 (`0.9×`, `76 m`/2.5k) | [stage2_val_curve.csv](../results/stage2_val_curve.csv) |
+| Matched Budget (`5k` S1 + `246M` S2) | — | `2.52 h` (`85.9 m + 65.1 m`) | **`2.13 h` (`1.18×` net)** (`51.7 m + 76.0 m`) | — |
 | `ALL-481` Unseen (`ema`) | — | `99.8%` (`20.3 mm`, `Clip 2.0%`) | **`99.4%`** (`21.5 mm`, `Clip 2.2%`) | [stage2_val_curve.csv](../results/stage2_val_curve.csv) |
 | `095340` Real 1-Leg & Walk (18 runs) | — | `18/18` (`100%`) | **`18/18` (`100%`)** | [eval_095340_summary.csv](../results/eval_095340_summary.csv) |
 | `095340` Hard 1-Leg Max / p90 | — | `20.9 / 19.5 cm` | **`21.0 / 19.5 cm`** | [eval_095340_summary.csv](../results/eval_095340_summary.csv) |
@@ -22,7 +23,10 @@ Both policies are evaluated on the exact same frozen 500 Hz 5-sphere MuJoCo benc
 
 ![Stage-2 PPO Convergence & Head-to-Head Evaluation](assets/stage2_head_to_head.png)
 
-> **Earlier Convergence, Faster Training, Comparable Performance**: Pure-Jittor used **`~2.3×` fewer total iterations** (`5k + 2.5k` in `~2.1 h` vs PyTorch `v5.2`'s `12.5k + 4.75k` in `~6.0 h`), ran `1.66×–1.75×` faster per step, converged to `99.4% ALL-481 / 20.4 mm` in just `51.8 min` in Stage-1, and matched PyTorch `v5.2` across real-robot suites (beating it on L1 `RMSE/Ori` and `095340 Harsh_Stress`). The 2 missed edge clips (`L1 squat_expressive`, `L2 Harsh 100238_pico_seg3_walk`) correspond to the smaller iteration budget rather than a framework gap.
+> **Apples-to-Apples Breakdown**:
+> - **Stage-1 (Model-Based WM BPTT + Differentiable FK, `2048` envs)**: True **`1.66×`** end-to-end speedup (`51.7 m` vs `85.9 m` for equal `5k` iters), **`5.4×–7.5×`** on pure BPTT compute.
+> - **Stage-2 (Model-Free Warp PPO, `4096` envs)**: Physics-bound (~75% Warp). At matched `4096` envs, Jittor runs `54–59k/s` vs PyTorch's `62.9k/s` (`~0.86×–0.92×`, ~10% overhead from manual D2D bridge copy + CPU `nonzero` sync vs PyTorch's native `__dlpack__`).
+> - **Combined**: Equal `5k` S1 + `246M` S2 takes `2.13 h` (Jittor) vs `2.52 h` (PyTorch, `1.18×` net). Historical PyTorch `v5.2` ran `12.5k + 4.75k` iters (`~5.6 h`), which explains the 2 remaining edge-case misses (`L1 squat_expressive`, `L2 Harsh 100238_pico_seg3_walk`).
 
 ---
 
